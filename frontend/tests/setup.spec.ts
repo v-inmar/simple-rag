@@ -6,6 +6,8 @@ test('local library loads without external assets', async ({ page }) => {
   const origins = new Set<string>();
   page.on('request', req => origins.add(new URL(req.url()).origin));
   await page.goto(origin);
+  await expect(page).toHaveTitle("Simple RAG · Local library");
+  await expect(page.locator("header .logo")).toHaveText("Simple RAG");
   await expect(page.getByRole('heading', {name:'Document library'})).toBeVisible();
   await expect(page.getByText('Local library',{exact:true})).toBeVisible();
   await expect(page.getByText(/OpenAI receives/)).toBeVisible();

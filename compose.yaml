@@ -4,8 +4,8 @@ services:
     command: ["postgres", "-c", "log_min_error_statement=panic", "-c", "log_parameter_max_length_on_error=0"]
     environment:
       POSTGRES_DB: rag
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run sh init-env.sh}
-      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Run sh init-env.sh}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}
     volumes:
       - library:/var/lib/postgresql/data
       - ./db/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
@@ -27,7 +27,7 @@ services:
       PGHOST: db
       PGUSER: rag_app
       PGDATABASE: rag
-      PGPASSWORD: ${APP_DB_PASSWORD:?Run sh init-env.sh}
+      PGPASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     read_only: true
     tmpfs:

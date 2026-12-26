@@ -1,84 +1,88 @@
-# Local document library
+# Simple RAG
 
-Upload PDF, DOCX, TXT or Markdown files, ask independent questions and inspect cited passages. The single local library stores text chunks, metadata and embeddings. Original uploads are discarded. OpenAI receives extracted text for text-embedding-3-small and relevant passages and questions for GPT-6 Luna. API usage is billed separately.
+Simple RAG is a single-user app for asking questions about your documents. Upload a PDF, DOCX, TXT or Markdown file, then ask a question across your library. Expand a citation to see the source passage, filename and PDF page number when available.
 
-## Start on Ubuntu
+The app uses **retrieval-augmented generation (RAG)**. It searches your documents first, then asks a model to answer using the passages it found. Each question stands alone. The app keeps no chat history.
 
-Install Docker Engine with Compose and OpenSSL. Run from the repository root.
+**Privacy and cost** — The library lives on your computer. It stores extracted text, document metadata and embeddings, and discards the original files. OpenAI receives extracted text during ingestion and your question and selected passages during retrieval. API charges apply.
 
-```sh
-test -f .env || sh init-env.sh
+## Screenshots
+
+Select either screenshot to enlarge it. Both views use sample data.
+
+| Documents | Ask |
+| --- | --- |
+| [![Upload area and three indexed gardening documents](docs/screenshots/documents.png)](docs/screenshots/documents.png) | [![Answer about watering seedlings with the cited handbook passage expanded](docs/screenshots/ask.png)](docs/screenshots/ask.png) |
+
+## Set up and run
+
+On Windows, macOS or Linux, start Docker with **Docker Compose** and Linux containers enabled. Docker Desktop includes Compose. You’ll also need an OpenAI API key with access to the models listed below.
+
+### First-time setup
+
+1. In the folder containing `compose.yaml`, duplicate [`.env.example`](.env.example) and name the copy `.env`. If you already have a `.env` file, keep it and its database passwords.
+2. Open `.env` in a text editor. For a new library, use a password manager to generate two different random passwords (at least 32 letters and digits each). Enter one after `POSTGRES_PASSWORD=` and the other after `APP_DB_PASSWORD=`.
+3. Paste your OpenAI API key after `OPENAI_API_KEY=` and save the file. Keep `.env` private and never commit it.
+
+### Start the app
+
+Open a terminal in the folder containing `compose.yaml` and run the following command. Docker builds the app and initializes the database on first startup.
+
+```console
 docker compose up --build --wait --detach
 ```
 
-Before your first upload set `OPENAI_API_KEY` in the ignored .env file and run `docker compose up -d --wait app`. Use the exact browser address below for same-origin upload and deletion.
+Open [Simple RAG at 127.0.0.1:8000](http://127.0.0.1:8000/). Upload a file in **Documents**. Once it’s ready, select **Ask** and enter a question.
 
-Open [the local app](http://127.0.0.1:8000/). The page checks PostgreSQL, pgvector and the cached tokenizer through [the readiness endpoint](http://127.0.0.1:8000/api/health). This check works with a blank OpenAI key. A 503 indicates unavailable dependencies. Check service status with `docker compose ps`.
+The library holds up to 100 documents, each up to 10 MB. Scanned PDFs need text recognition (OCR) before upload.
 
-Use `docker compose stop` to stop services without removing the database. Start again with `docker compose up -d --wait`. Keep the generated .env with its original database passwords. Database roles are initialised only on an empty volume. Never commit or share the file or expanded Compose configuration. The optional key belongs in OPENAI_API_KEY in .env. Recreate the app after editing it.
+| Action | Command |
+| --- | --- |
+| Stop the app and keep your library | `docker compose stop` |
+| Start it again | `docker compose up -d --wait` |
+| Apply a new API key after editing `.env` | `docker compose up -d --wait app` |
 
-## Layout and checks
+## Ingestion
 
-- backend contains FastAPI and pytest. The app runs as an unprivileged user with a read-only filesystem and a 64 MiB temporary mount.
-- frontend contains Svelte, TypeScript and Playwright. The frontend container serves the compiled UI with Vite preview and proxies /api/ to app:8000. Only the frontend publishes a host port. Use this setup locally only.
-- db contains first-start PostgreSQL setup. The database is reachable on the Compose network only.
+Ingestion turns each document into searchable passages. An embedding is a list of numbers that represents a passage’s meaning.
 
-The backend service is named `app`. It shares the `web` network with `frontend` and the default network with `db`. Rebuild either service independently while the stack is running.
-
-```sh
-docker compose up -d --wait --build --no-deps frontend
-docker compose up -d --wait --build --no-deps app
+```mermaid
+flowchart TD
+    A[Upload one file] --> B[Check file type, size and library capacity]
+    B --> C[Extract text and clean up whitespace]
+    C --> D[Split text into overlapping passages]
+    D --> E[Create an embedding for each passage with OpenAI]
+    E --> F[Save passages, embeddings and metadata in PostgreSQL]
+    F --> G[Document is ready to search]
 ```
 
-See the [architecture](docs/SYSTEM_ARCHITECTURE.md), [development plan](docs/DEVELOPMENT_PLAN.md) and [backlog](docs/TASK_BACKLOG.md).
+Python uses **pypdf** for PDFs, **python-docx** for Word files and UTF-8 decoding for TXT and Markdown. **tiktoken** splits text into passages of up to 512 tokens with roughly 64 tokens of overlap to preserve context. OpenAI’s `text-embedding-3-small` embeds each passage.
 
-For development use Python 3.12 with uv and Node 24. Run these checks with the Compose services healthy.
+## Retrieval and answering
 
-```sh
-(
-  cd backend
-  test -d .venv || uv venv --python 3.12
-  uv pip sync test.txt
-  .venv/bin/python -m pytest -q
-  uvx pip-audit -r test.txt --no-deps --disable-pip
-)
-(
-  cd frontend
-  npm ci
-  npm run check
-  npm run build
-  npm audit
-  npx playwright install chromium --only-shell
-  npm test
-)
+Simple RAG searches for both similar meanings and matching words. This helps it find passages that use different wording while still picking up specific terms.
+
+```mermaid
+flowchart TD
+    A[Ask a question] --> B[Embed the question with OpenAI]
+    B --> C[Find similar passages with pgvector]
+    A --> D[Find matching words with PostgreSQL full-text search]
+    C --> E[Merge rankings and remove duplicates]
+    D --> E
+    E --> F[Send the question and up to six passages to GPT-6 Luna]
+    F --> G{Enough evidence?}
+    G -->|Yes| H[Check source references and show the cited answer]
+    G -->|No| I[Report insufficient evidence]
 ```
 
-The build downloads packages and tokenizer data. The library interface uses local assets only. Ingestion will send extracted text to OpenAI and retain searchable text locally. Use synthetic files for development.
+The question uses the same embedding model as the documents. **pgvector** ranks passages by cosine similarity. **Reciprocal rank fusion** combines the top 20 results from each search based on their positions. **GPT-6 Luna** (`gpt-6-luna`) receives the highest-ranked passages. The backend checks that each citation points to a passage it supplied.
 
-## Development workflow
+## App stack
 
-Follow [AGENTS.md](AGENTS.md) and [workflow state](WORKFLOW_STATE.md). Keep changes scoped to a backlog task. Reference its ID in commits, review staged diffs and exclude secrets, generated assets and test output.
-
-## Upgrade a Stage 5 database
-
-For a volume created before the library schema existed, apply the versioned SQL once before starting the updated backend. New volumes run this automatically. Repeating the command checks the version without overwriting documents.
-
-```sh
-docker compose up -d --wait db
-docker compose exec -T db psql -U postgres -d rag < db/v001.sql
-docker compose up -d --build --wait
-```
-
-## Verification
-
-Run `sh check.sh` for the deterministic suite. It starts the separate rag-basic-tests project on port 18000 with a synthetic provider and a test-only volume. Tests clear that synthetic library. Stop it with `docker compose -p rag-basic-tests -f compose.yaml -f compose.test.yaml stop`.
-
-After configuring the key, `docker compose exec -T app python -m app.live_smoke` sends one synthetic embedding batch and one answer request to OpenAI. It does not read or modify the library. See [implementation notes](docs/IMPLEMENTATION_REPORT.md) for parsing limits.
-
-For the persistence check run `python3 backend/tests/restart_check.py` after `sh check.sh`. This stops and restarts the isolated services twice and checks that deleting one synthetic document preserves the other.
-
-For a live end-to-end check after the deterministic suite, keep the test services running and use the command below. It runs in a single disposable backend container, enables the real API key for this check only and deletes its synthetic record afterwards. OpenAI usage charges apply.
-
-```sh
-docker compose -p rag-basic-tests -f compose.yaml -f compose.test.yaml -f compose.live.yaml run --rm --no-deps -T app python -m tests.live_journey
-```
+| Component | Technology and role |
+| --- | --- |
+| Browser interface | Svelte and TypeScript power the Documents and Ask views. Vite builds and serves the frontend using Node.js 24. |
+| API | Python 3.12, FastAPI and Uvicorn handle uploads, searches and questions. Psycopg connects to PostgreSQL. |
+| Storage | PostgreSQL 17 with pgvector stores the library in a persistent Docker volume and runs both searches. |
+| AI | The OpenAI Python SDK calls the embeddings and Responses APIs. |
+| Local runtime | Docker Compose runs the frontend, API and database separately. Only the frontend is exposed on the loopback address. |

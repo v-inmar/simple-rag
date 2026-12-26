@@ -59,3 +59,19 @@ Live end-to-end validation passed with GPT-6 Luna. All 16 backend and 3 browser 
 Final build passed. Local app and database healthy, Luna configuration confirmed, browser startup verified, 16 backend tests and 3 browser tests passed again. See docs/BUILD_REPORT.md.
 
 Current status — local delivery complete through Stage 9. All T01–T10 tasks complete. The test stack is stopped. No deployment authorised or requested. Stages 10–12 are outside this local delivery. Next action is local use and feedback. See docs/DEPENDENCIES.md for outstanding image advisory limitations.
+
+## Stage 9 — Local delivery update · Complete
+
+The user requested the display name Simple RAG. Updated the header, browser title, README and Chromium smoke test. Retained internal package and Compose identifiers. Svelte checks, production build and the targeted browser test passed against the rebuilt local frontend. No outstanding rename issues or decisions. Local use remains the next step.
+
+## Stage 9 — README update · Complete
+
+Simplified README.md at the user's request. Added ingestion and retrieval flowcharts, explained the stack and retained local setup and startup instructions. Removed test commands. Checked the descriptions against the implementation. Shell syntax, Compose configuration, diagram connectivity and whitespace checks passed. Mermaid rendering was not tested. No application changes or pending decisions. Local use remains the next step.
+
+## Stage 9 — README screenshots · Complete
+
+Captured Documents and Ask in Chromium using the built frontend and synthetic API responses. Added linked PNGs under docs/screenshots/ to README.md. Visually reviewed both images and checked all four image and link paths. No private library access, application changes or pending decisions. Local use remains the next step.
+
+## Stage 9 — Cross-platform setup · Complete
+
+Updated README.md to use the existing .env.example template and Docker Compose on Windows, macOS and Linux. Aligned missing-password messages in compose.yaml and set LF checkout for db/init.sh in .gitattributes. Verified Git attributes, whitespace and Compose configuration with the existing environment and temporary LF and CRLF files on Linux. Native Windows and macOS startup remains unverified. No pending decisions. Local use remains the next step.

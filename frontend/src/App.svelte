@@ -86,7 +86,7 @@
 
 <header>
   <div class="bar">
-    <strong class="logo"><Icon name="mark"/>Folio</strong>
+    <strong class="logo"><Icon name="mark"/>Simple RAG</strong>
     <nav>
       <button aria-pressed={!asking} onclick={()=>asking=false}><Icon name="library"/>Documents</button>
       <button aria-pressed={asking} onclick={()=>asking=true}><Icon name="ask"/>Ask</button>
