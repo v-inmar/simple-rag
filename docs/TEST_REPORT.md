@@ -19,3 +19,7 @@ Validation passed. Used isolated Compose services on port 18000 with a synthetic
 - Two consecutive runs of `sh check.sh` each passed 16 pytest checks and 3 Playwright tests. An earlier browser retry raced the refresh after a rejected file. The file input now mirrors the disabled upload button and the test waits for it to be enabled.
 - Svelte diagnostics reported zero errors and warnings. Local build, readiness and page load succeeded.
 - Live embedding request succeeded. OpenAI returned HTTP 404 on the Responses request for the approved gpt-5-mini and identified it as deprecated. User chose Luna. The general-purpose gpt-6-luna model passed the synthetic upload, embedding, retrieval, generation, citation and deletion journey. The deterministic suite passed again with the updated model.
+
+## T11 — Local CI validation
+
+YAML parsing, trigger and permission assertions, shell syntax and Compose configuration with a fresh init-env.sh file passed. The merged configuration uses rag_test and an empty OpenAI key. With existing local dependencies and test database credentials, `CI=true sh check.sh` passed 16 pytest and 3 Chromium tests.

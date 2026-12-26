@@ -8,3 +8,7 @@
 - T09 adds an isolated test stack, synthetic fixtures, pytest and Playwright journeys and an opt-in live model check.
 
 Initial validation passed for four readiness and five PostgreSQL/extraction tests, five mock SDK tests and two browser tests. The Svelte check reported no warnings or errors. Live OpenAI checks subsequently passed with GPT-6 Luna. See the [validation report](TEST_REPORT.md). See the [API contract](API_SPECIFICATION.md) and [operating instructions](../README.md).
+
+## T11 — Continuous integration
+
+[CI](../.github/workflows/ci.yml) installs the browser test dependencies on Ubuntu with Node 24, generates an ephemeral .env and runs the existing Compose build and tests via check.sh.

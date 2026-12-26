@@ -17,3 +17,7 @@ Use synthetic fixtures and a deterministic provider double by default. Exercise 
 ## Definition of done
 
 Every [acceptance check](ACCEPTANCE_CRITERIA.md) has implementation coverage and a recorded verification outcome. The local build starts from the documented instructions, preserves indexed content across restarts and leaves no persistent source uploads. Record test commands, results, unresolved risks and any approved exceptions. Seek review for changes to approved scope, architecture, security or dependencies.
+
+## Option A — Continuous integration
+
+[T11](tasks/T11.md) automates the verified T10 build and deterministic checks in one GitHub Actions job. Reuse the accepted local environment and existing dependencies. Validate locally before the first hosted run.

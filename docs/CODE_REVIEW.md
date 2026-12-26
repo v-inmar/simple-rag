@@ -11,3 +11,7 @@ Reviewed application, browser, test stack, migration and build context against t
 | The setup screen needed a key status after the split. | Return only a configuration boolean on readiness. Keep the key server-side. |
 
 Verification includes local links, ignored secrets, loopback access, migration versioning and fixture isolation. Residual concerns include unassessed base image advisories, resource use of unusually large input, prompt injection and provider retention. A separate process with limits is not a full sandbox for hostile documents.
+
+## T11 — CI review
+
+The workflow uses read-only contents access, disables credential persistence and relies on check.sh to propagate failures. The test override selects rag_test and clears the OpenAI key. No critical findings. Hosted runner setup still needs a first run.

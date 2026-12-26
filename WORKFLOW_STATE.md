@@ -75,3 +75,19 @@ Captured Documents and Ask in Chromium using the built frontend and synthetic AP
 ## Stage 9 — Cross-platform setup · Complete
 
 Updated README.md to use the existing .env.example template and Docker Compose on Windows, macOS and Linux. Aligned missing-password messages in compose.yaml and set LF checkout for db/init.sh in .gitattributes. Verified Git attributes, whitespace and Compose configuration with the existing environment and temporary LF and CRLF files on Linux. Native Windows and macOS startup remains unverified. No pending decisions. Local use remains the next step.
+
+## Follow-up — GitHub Actions exploration
+
+Local delivery remains complete through Stage 9. Explored one Ubuntu CI job for pull requests and pushes to main using init-env.sh, frontend npm ci, Playwright Chromium and check.sh. The test override clears the OpenAI key. Both scripts passed shell syntax checks and the merged test Compose configuration validated with dummy credentials. No tests or hosted jobs ran. No Git remote is configured in this checkout.
+
+No workflow added or implementation approved. If the user selects this scope, return to Stage 4 for planning. Deployment and live provider checks remain outside this proposal.
+
+## T11 — Option A
+
+Stage 4 complete. The user directed implementation of the proposed single-job build and test plan. Updated docs/DEVELOPMENT_PLAN.md and docs/TASK_BACKLOG.md with docs/tasks/T11.md. Confirmed T10 is complete and check.sh supplies both test suites. Stage 5 reuses the accepted environment without changes. Stage 6 in progress. Remote setup remains with the user.
+
+Stage 6 implemented .github/workflows/ci.yml and updated docs/IMPLEMENTATION_REPORT.md. YAML trigger and permission assertions and shell syntax checks passed.
+
+Stage 7 review passed. See docs/CODE_REVIEW.md. Stage 8 local validation in progress.
+
+Stages 8–9 passed locally. See docs/TEST_REPORT.md and docs/BUILD_REPORT.md. All three services healthy during verification, 16 backend and 3 Chromium tests passed. Test stack stopped. No deployment or live calls. T11 local implementation ready. Next verify the first hosted CI run after the workflow reaches GitHub. No remote configured or further scope decisions pending.

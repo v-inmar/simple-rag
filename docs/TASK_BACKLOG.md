@@ -14,3 +14,4 @@ P0 establishes the environment and core services. P1 integrates the required UI 
 | [T08 Documents and Ask views](tasks/T08.md) | 6 | P1 | T05 T07 | A1 A2 A3 A6 A7 A8 |
 | [T09 Journey test suite](tasks/T09.md) | 6 | P1 | T08 | A1 A2 A3 A4 A5 A6 A7 A8 A9 |
 | [T10 Review, validation and build](tasks/T10.md) | 7–9 | P2 | T09 | A1 A2 A3 A4 A5 A6 A7 A8 A9 |
+| [T11 Build and test CI](tasks/T11.md) | 6–9 | P2 | T10 | Build, pytest and Chromium |
