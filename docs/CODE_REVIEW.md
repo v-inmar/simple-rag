@@ -1,0 +1,13 @@
+# Stage 7 review
+
+Reviewed application, browser, test stack, migration and build context against the approved design. No unresolved critical findings identified in the project code. This is a local single-operator application. It must not be exposed on a public interface.
+
+| Finding | Action and verification |
+| --- | --- |
+| Test isolation depended on specifying a separate Compose project. | Set an explicit project and test volume, require the test database and a dedicated environment flag before loading fixture code. Only the test target includes fixtures. Verify the merged Compose configuration and repeat the suite. |
+| Parser failures and large archives could retain sensitive diagnostics or exhaust resources. | Extraction has a scrubbed environment, suppressed stderr, archive and process limits. Added tests for timeout and excessive entry count. |
+| Database diagnostics could expose failed statements. | Disable statement and parameter logging on ordinary errors. Use bound parameters and safe HTTP errors. |
+| Direct source references from the model could be inaccurate. | Require valid passage numbers and resolve citations against retrieved rows. Reject invented IDs. Factual support still needs live evaluation. |
+| The setup screen needed a key status after the split. | Return only a configuration boolean on readiness. Keep the key server-side. |
+
+Verification includes local links, ignored secrets, loopback access, migration versioning and fixture isolation. Residual concerns include unassessed base image advisories, resource use of unusually large input, prompt injection and provider retention. A separate process with limits is not a full sandbox for hostile documents.

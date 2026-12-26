@@ -1,0 +1,1 @@
+{"name":"rag-basic","private":true,"type":"module","scripts":{"check":"svelte-check --tsconfig ./tsconfig.json","build":"vite build","test":"playwright test"},"devDependencies":{"@playwright/test":"1.66.1","@sveltejs/vite-plugin-svelte":"7.4.0","svelte":"5.63.0","svelte-check":"4.8.2","typescript":"5.9.3","vite":"8.4.6"}}

@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+python-multipart
+psycopg[binary]
+pgvector
+pypdf
+python-docx
+tiktoken
+openai
+httpx

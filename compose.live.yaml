@@ -1,0 +1,5 @@
+# Use only for the opt-in synthetic check against rag_test.
+services:
+  app:
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:?Set OPENAI_API_KEY for the live smoke test}

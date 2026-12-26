@@ -1,0 +1,71 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061
+    command: ["postgres", "-c", "log_min_error_statement=panic", "-c", "log_parameter_max_length_on_error=0"]
+    environment:
+      POSTGRES_DB: rag
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run sh init-env.sh}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Run sh init-env.sh}
+    volumes:
+      - library:/var/lib/postgresql/data
+      - ./db/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+      - ./db/v001.sql:/docker-entrypoint-initdb.d/v001.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "rag"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  app:
+    build:
+      context: .
+      target: backend
+    networks: [default, web]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: rag_app
+      PGDATABASE: rag
+      PGPASSWORD: ${APP_DB_PASSWORD:?Run sh init-env.sh}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid,nodev
+    mem_limit: 1g
+    memswap_limit: 1g
+    ulimits:
+      core: 0
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health',timeout=5)"]
+      interval: 10s
+      timeout: 7s
+      retries: 5
+  frontend:
+    build:
+      context: .
+      target: frontend
+    depends_on:
+      app:
+        condition: service_healthy
+    networks: [web]
+    ports:
+      - "127.0.0.1:8000:8000"
+    read_only: true
+    mem_limit: 512m
+    memswap_limit: 512m
+    ulimits:
+      core: 0
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8000/api/health').then(async r=>{if(!r.ok || !(await r.json()).ready) process.exit(1)})"]
+      interval: 5s
+      timeout: 4s
+      retries: 5
+networks:
+  web:
+volumes:
+  library:

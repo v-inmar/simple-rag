@@ -1,0 +1,6 @@
+class Problem(Exception):
+    def __init__(self, status, code, message):
+        super().__init__(code)
+        self.status = status
+        self.code = code
+        self.message = message
