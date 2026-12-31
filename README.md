@@ -42,9 +42,37 @@ The library holds up to 100 documents, each up to 10 MB. Scanned PDFs need text 
 | Start it again | `docker compose up -d --wait` |
 | Apply a new API key after editing `.env` | `docker compose up -d --wait app` |
 
+## Microservices architecture
+
+Simple RAG runs **three FastAPI microservices** alongside the frontend and PostgreSQL. [Docker Compose](compose.yaml) starts each of the five components in its own container. Only the frontend publishes a host port, at `127.0.0.1:8000`.
+
+```mermaid
+flowchart TD
+    Browser[Browser] --> UI["frontend · Svelte"]
+    UI -->|/api/| Gateway["app · API gateway"]
+    Gateway -->|Document operations| Library["library · Library service"]
+    Gateway -->|Questions| Answer["answer · Answer service"]
+    Answer -->|Retrieve passages| Library
+    Library --> DB[("db · PostgreSQL + pgvector")]
+    Library -->|Documents and questions| Embeddings[OpenAI Embeddings API]
+    Answer -->|Question and evidence| Responses[OpenAI Responses API]
+```
+
+| Container | Responsibility |
+| --- | --- |
+| [`frontend`](frontend/) | Serves the Svelte and TypeScript interface through Vite and proxies browser API requests to the gateway. |
+| [`app`](backend/api_gateway/) | Checks the request origin and size, routes requests to the appropriate service and reports overall readiness. |
+| [`library`](backend/services/library_service/) | Extracts and indexes documents, requests embeddings for both passages and questions, and runs hybrid search. It alone accesses the database through SQLAlchemy Core and Psycopg. |
+| [`answer`](backend/services/answer_service/) | Requests ranked passages from the library over HTTP, sends evidence to OpenAI and validates citations. It keeps no conversation history. |
+| [`db`](db/) | Stores metadata, passages, embeddings and search indexes in PostgreSQL 17 with pgvector on a persistent Docker volume. |
+
+The browser sends files and plain-text questions. **Embedding requests and API credentials stay on the backend.** The library returns passages and source metadata to the answer service, keeping vectors inside the library and database.
+
+Each microservice has its own Dockerfile, dependency lock, health check and tests. The services share [HTTP contracts and infrastructure helpers](backend/shared/). See the [backend guide](backend/README.md) for independent builds and the [architecture guide](docs/SYSTEM_ARCHITECTURE.md) for service boundaries.
+
 ## Ingestion
 
-Ingestion turns each document into searchable passages. An embedding is a list of numbers that represents a passage’s meaning.
+The library service turns each document into searchable passages. An embedding is a list of numbers that represents a passage’s meaning.
 
 ```mermaid
 flowchart TD
@@ -60,7 +88,7 @@ Python uses **pypdf** for PDFs, **python-docx** for Word files and UTF-8 decodin
 
 ## Retrieval and answering
 
-Simple RAG searches for both similar meanings and matching words. This helps it find passages that use different wording while still picking up specific terms.
+The answer service sends your question to the library, which searches for both similar meanings and matching words. This helps it find passages that use different wording while still picking up specific terms.
 
 ```mermaid
 flowchart TD
@@ -75,18 +103,4 @@ flowchart TD
     G -->|No| I[Report insufficient evidence]
 ```
 
-The question uses the same embedding model as the documents. **pgvector** ranks passages by cosine similarity. **Reciprocal rank fusion** combines the top 20 results from each search based on their positions. **GPT-6 Luna** (`gpt-6-luna`) receives the highest-ranked passages. The backend checks that each citation points to a passage it supplied.
-
-## App stack
-
-| Component | Technology and role |
-| --- | --- |
-| Browser interface | Svelte and TypeScript power the Documents and Ask views. Vite builds and serves the frontend using Node.js 24. |
-| Gateway (app) | FastAPI validates browser requests and forwards them to the two private backend services. |
-| Library | Extracts text, creates both document and question embeddings through OpenAI and performs hybrid search. Only this service connects to PostgreSQL via SQLAlchemy Core and Psycopg. |
-| Answer | Requests ranked passages from the library, calls OpenAI Responses and checks citations. |
-| Storage | PostgreSQL 17 with pgvector stores the library in a persistent Docker volume and runs both searches. |
-| AI | The OpenAI Python SDK calls the embeddings and Responses APIs. |
-| Local runtime | Docker Compose runs five separate containers. Only the frontend is exposed on the loopback address. |
-
-See the [backend guide](backend/README.md) for service builds and isolated tests.
+The question uses the same embedding model as the documents. **pgvector** ranks passages by cosine similarity. **Reciprocal rank fusion** combines the top 20 results from each search based on their positions. **GPT-6 Luna** (`gpt-6-luna`) receives the highest-ranked passages. The answer service checks that each citation points to a passage it supplied.

@@ -173,3 +173,7 @@ No pending implementation decisions. Next action is local use through the root R
 Removed stale bytecode from the former backend package and tests, pytest and uv caches, temporary audit output, generated frontend build output and Playwright results. Preserved dependency installs, the local skill, configuration, source files and database volumes. Checking the refactor before committing.
 
 User authorized pushing refactor/fastapi-microservices and opening a pull request against main. Local sh check.sh passed 34 backend and 3 Chromium tests after cleanup. Stopped the test stack and cleared regenerated test output. Reviewed staged file list, example settings, secret patterns and whitespace. The local .agents skill remains untracked. Remote main matched the branch base at review.
+
+## README and v1 publication
+
+PR #1 opened against main for the backend refactor. The hosted CI job for 09d4186 passed. At the user's request, published the existing v1 branch and verified origin/v1 at the same 1b7791c commit. Updated the root README on the refactor branch with the microservices diagram, service ownership, backend embedding flow and links to the implementation. Compose validation, five service names, 14 local links and whitespace checks passed. Mermaid rendering was not tested. No runtime changes.
