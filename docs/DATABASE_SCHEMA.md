@@ -33,3 +33,9 @@ Approved Stage 3 design. Apply through an ordered initial SQL migration during i
 - Serialise publication with a transaction-scoped lock on documents in SHARE ROW EXCLUSIVE mode. Recheck the 100-document cap before insert. Never hold a transaction open across OpenAI calls. Duplicate filenames are allowed. Delete by UUID.
 - Add a GIN index on search_vector. Rank lexical hits by ts_rank_cd descending using an OR query of distinct nonempty lexemes parsed with the same simple configuration. Bind input as data. Skip empty lexical queries. Rank semantic hits by exact cosine distance (embedding <=> query vector) ascending. Break ties by chunk ID for both branches.
 - Store no original binary, separate full document text, user records, prompts, answers or citation history. Generated search data and vectors are owned by their chunk. Deletion removes searchable records atomically. Logical deletion does not promise physical overwriting of database storage.
+
+## Backend refactor — Stage 3 approved
+
+The library service exclusively owns documents, chunks, indexes and migration definitions. Preserve the existing library volume and v001 schema, including schema_versions. No new DDL, data movement or re-embedding. Keep bootstrap SQL under the migration role. Supply rag_app credentials only to the library runtime among application services.
+
+Use SQLAlchemy Core with the Psycopg dialect, bound vector parameters and hidden SQL parameters. Open one transaction for locked publication and one statement for hybrid search. Close all database resources before network calls. Return typed domain records from repositories. Neither gateway nor answer imports database models or opens database connections. Verify v001 compatibility, rollback, rank parity, cascade and restart with an isolated synthetic database.

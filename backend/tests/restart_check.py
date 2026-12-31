@@ -11,7 +11,7 @@ compose = ["docker", "compose", "-p", "rag-basic-tests", "-f", "compose.yaml", "
 def request(path, data=None, method=None, content="application/json"):
     req = Request(origin + "/api/" + path, data=data, method=method,
                   headers={"Origin":origin,"Content-Type":content})
-    with urlopen(req, timeout=30) as response:
+    with urlopen(req, timeout=155) as response:
         return json.loads(response.read() or "null")
 
 

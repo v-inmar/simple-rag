@@ -65,3 +65,18 @@ Use a uniform JSON envelope. Never echo uploaded content, provider payloads or s
 | 500 | internal_error |
 
 Busy and temporary service errors allow manual retry. Re-select a file after a failed upload. No partial upload can be queried.
+
+## Backend refactor — Stage 3 approved
+
+The five public operations and error envelope above remain unchanged. Internal routes are accessible only on the backend network. Use fixed service destinations. Forward only required content headers and validated fields. Reject malformed internal responses before returning data to the browser.
+
+| Caller | Internal operation | Contract |
+| --- | --- | --- |
+| Gateway | Library GET and POST /documents, DELETE /documents/{id} | Same inputs, limits, statuses and document shapes as public routes |
+| Gateway | Answer POST /ask | Public question and Answer contracts |
+| Answer | Library POST /retrieve | Same JSON question and bounds as /api/ask. Return 200 with a passages array in fused rank order |
+| Gateway | Library and answer GET /health | Each returns ready and configured booleans with 200 or 503. Gateway requires both ready and both configured for the respective flags |
+
+Each passage contains document_id (UUID), filename (string), page (positive integer or null) and content (stored text). Return at most six distinct chunks. Passage position starting at one identifies evidence for the model. Never return vectors. The library skips embedding on an empty library. Empty passages bypass generation and yield insufficient evidence.
+
+Readiness checks local dependencies without calling OpenAI. Missing keys set configured false independently of readiness. A missing health response contributes false for both flags. Preserve validated application errors. Map transport failures and invalid upstream payloads to the existing safe 500 internal_error envelope. Never report a failed lookup as insufficient evidence. No generic proxy to /retrieve.

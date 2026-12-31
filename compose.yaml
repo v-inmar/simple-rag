@@ -1,5 +1,22 @@
+x-service: &service
+  read_only: true
+  tmpfs:
+    - /tmp:size=64m,noexec,nosuid,nodev
+  mem_limit: 512m
+  memswap_limit: 512m
+  ulimits:
+    core: 0
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=5)"]
+    interval: 3s
+    timeout: 7s
+    retries: 12
+
 services:
   db:
+    networks: [database]
     image: pgvector/pgvector:pg17@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061
     command: ["postgres", "-c", "log_min_error_statement=panic", "-c", "log_parameter_max_length_on_error=0"]
     environment:
@@ -15,34 +32,57 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
-  app:
+  library:
+    <<: *service
     build:
       context: .
-      target: backend
-    networks: [default, web]
+      dockerfile: backend/services/library_service/Dockerfile
+      target: runtime
+    networks: [backend, database]
     depends_on:
       db:
         condition: service_healthy
+    mem_limit: 1g
+    memswap_limit: 1g
     environment:
       PGHOST: db
       PGUSER: rag_app
       PGDATABASE: rag
-      PGPASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}
+      PGPASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-    read_only: true
-    tmpfs:
-      - /tmp:size=64m,noexec,nosuid,nodev
-    mem_limit: 1g
-    memswap_limit: 1g
-    ulimits:
-      core: 0
-    cap_drop: [ALL]
-    security_opt: [no-new-privileges:true]
+
+  answer:
+    <<: *service
+    build:
+      context: .
+      dockerfile: backend/services/answer_service/Dockerfile
+      target: runtime
+    networks: [backend]
+    environment:
+      LIBRARY_URL: http://library:8000
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+
+  app:
+    <<: *service
+    build:
+      context: .
+      dockerfile: backend/api_gateway/Dockerfile
+      target: runtime
+    networks: [backend, web]
+    environment:
+      LIBRARY_URL: http://library:8000
+      ANSWER_URL: http://answer:8000
+    depends_on:
+      library:
+        condition: service_healthy
+      answer:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health',timeout=5)"]
-      interval: 10s
+      interval: 3s
       timeout: 7s
-      retries: 5
+      retries: 12
+
   frontend:
     build:
       context: .
@@ -67,5 +107,8 @@ services:
       retries: 5
 networks:
   web:
+  backend:
+  database:
+    internal: true
 volumes:
   library:

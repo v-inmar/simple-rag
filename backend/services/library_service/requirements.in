@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+pydantic
+openai
+python-multipart
+psycopg[binary]
+pgvector
+SQLAlchemy>=2.0,<2.1
+pypdf
+python-docx
+tiktoken

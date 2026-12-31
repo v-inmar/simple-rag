@@ -1,0 +1,13 @@
+# Add after compose.test.yaml to verify runtime images without live credentials.
+services:
+  library:
+    build:
+      target: runtime
+    command: !reset null
+  answer:
+    build:
+      target: runtime
+    command: !reset null
+  app:
+    build:
+      target: runtime

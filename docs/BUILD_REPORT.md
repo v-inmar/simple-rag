@@ -8,3 +8,9 @@
 ## T11 — Build and test workflow
 
 The local CI script built both images using Docker cache and all three services became healthy. Both suites passed and the isolated stack was stopped. Fresh runner dependency installation and GitHub event handling await the first hosted run.
+
+## T17 — Local integration and build
+
+Built runtime targets using compose.yaml, compose.test.yaml and compose.services-test.yaml in order under rag-basic-tests. All five services became healthy. Rebuilt library, answer and app individually with `up --build --wait -d --no-deps --force-recreate`. For each run, only that service's container ID changed. The other four IDs stayed stable, the proxy reported readiness and runtime images contained no /srv/tests.
+
+Final `sh check.sh` passed all 34 backend and 3 Chromium tests. Verified the default, test, runtime-test and opt-in live Compose configurations with synthetic credentials. Stopped the test project with volumes retained. The normal user stack was not started. No hosted CI job, paid provider call or deployment ran.

@@ -1,2 +1,2 @@
 -r requirements.in
-pytest
+-r infrastructure/test.txt

@@ -4,7 +4,7 @@ Approved at Stage 3. Applies to [system design](SYSTEM_ARCHITECTURE.md), [storag
 
 | Choice | Reason and consequence | Acceptance checks |
 | --- | --- | --- |
-| Single origin, three containers, no accounts | Stage 5 split the UI and API for independent rebuilds. Vite preview adds a local Node process. Loopback and origin checks limit browser exposure. Other local programs remain trusted. | A1, A9 |
+| Single origin, five containers, no accounts | The UI, gateway, library, answer service and database run separately. Vite preview adds a local Node process. Loopback and origin checks limit browser exposure. Other local programs remain trusted. | A1, A9 |
 | Request-scoped ingestion with volatile upload storage | No retained source file or background job. Large imports occupy the ingestion slot. A failed operation requires another upload. | A2, A3, A4 |
 | Publish all rows in one transaction | Keeps partial imports out of both searches. Pending status is visible only in the uploading tab. | A4, A8 |
 | One PostgreSQL database and exact cosine search | A foreign key handles deletion and no vector index tuning is needed initially. Measure scan time as chunk counts grow. | A5, A8 |
@@ -17,3 +17,13 @@ Approved at Stage 3. Applies to [system design](SYSTEM_ARCHITECTURE.md), [storag
 - Bound parser expansion, execution time and memory. Confirm failures leave prior documents available. Benchmark embedding cost with synthetic inputs before large imports.
 - The user must see the provider disclosure before upload. OpenAI receives all embedded text, questions and selected evidence. Disabling response storage does not guarantee zero provider retention. Review [OpenAI data controls](https://developers.openai.com/api/docs/guides/your-data) for the account in use.
 - Verify that a missing key, timeout or rate limit never appears as a successful unsupported answer. Check tokeniser and UI assets work without runtime downloads.
+
+## Backend refactor — Stage 3 approved
+
+| Decision | Consequence and verification |
+| --- | --- |
+| One Docker container per service | Verify five distinct running containers. Rebuild and recreate each backend service separately with --no-deps and confirm the other four container IDs stay unchanged. Preserve the Vite target and browser contract. Check public route allowlist, service isolation and failed upstream handling (A1, A7, A9). |
+| Library owns both embedding paths and storage | One model and vector dimension for ingestion and search. Test admission, parser limits, transaction rollback, ranking, deletion and restart (A2–A5, A8). |
+| Answer receives ranked passages through REST | Extra network hop carrying private excerpts. Validate responses, prohibit payload logging and test citation provenance and empty evidence (A6, A7). |
+| Provider key on library and answer only | Restart instructions must account for both services. Keep app dependent on both in Compose and verify the existing UI command docker compose up -d app applies changed configuration to both. Test overrides must clear both keys. |
+| Local trusted backend network | No new public ports or internal authentication infrastructure. Other containers attached to that network could access private content. Restrict membership to the three backend services and verify isolation before acceptance. |

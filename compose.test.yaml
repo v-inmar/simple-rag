@@ -1,20 +1,37 @@
 name: rag-basic-tests
+x-double: &double
+  build:
+    target: test
+  environment:
+    RAG_TEST_STACK: "1"
+    OPENAI_API_KEY: ""
+  command: ["uvicorn", "tests.serve:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log", "--no-proxy-headers"]
+
 services:
   db:
     environment:
       POSTGRES_DB: rag_test
-  app:
-    build:
-      target: test
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "rag_test"]
+  library:
+    <<: *double
     environment:
       PGDATABASE: rag_test
       RAG_TEST_STACK: "1"
       OPENAI_API_KEY: ""
+  answer:
+    <<: *double
+  app:
+    build:
+      target: test
+    environment:
       APP_ORIGIN: http://127.0.0.1:18000
-    command: ["uvicorn", "tests.serve:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
   frontend:
     ports: !override
       - "127.0.0.1:18000:8000"
+networks:
+  backend:
+    internal: true
 volumes:
   library:
     name: rag-basic-tests_library
