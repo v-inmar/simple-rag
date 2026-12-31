@@ -82,7 +82,11 @@ The question uses the same embedding model as the documents. **pgvector** ranks 
 | Component | Technology and role |
 | --- | --- |
 | Browser interface | Svelte and TypeScript power the Documents and Ask views. Vite builds and serves the frontend using Node.js 24. |
-| API | Python 3.12, FastAPI and Uvicorn handle uploads, searches and questions. Psycopg connects to PostgreSQL. |
+| Gateway (app) | FastAPI validates browser requests and forwards them to the two private backend services. |
+| Library | Extracts text, creates both document and question embeddings through OpenAI and performs hybrid search. Only this service connects to PostgreSQL via SQLAlchemy Core and Psycopg. |
+| Answer | Requests ranked passages from the library, calls OpenAI Responses and checks citations. |
 | Storage | PostgreSQL 17 with pgvector stores the library in a persistent Docker volume and runs both searches. |
 | AI | The OpenAI Python SDK calls the embeddings and Responses APIs. |
-| Local runtime | Docker Compose runs the frontend, API and database separately. Only the frontend is exposed on the loopback address. |
+| Local runtime | Docker Compose runs five separate containers. Only the frontend is exposed on the loopback address. |
+
+See the [backend guide](backend/README.md) for service builds and isolated tests.

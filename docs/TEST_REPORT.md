@@ -23,3 +23,16 @@ Validation passed. Used isolated Compose services on port 18000 with a synthetic
 ## T11 — Local CI validation
 
 YAML parsing, trigger and permission assertions, shell syntax and Compose configuration with a fresh init-env.sh file passed. The merged configuration uses rag_test and an empty OpenAI key. With existing local dependencies and test database credentials, `CI=true sh check.sh` passed 16 pytest and 3 Chromium tests.
+
+## T17 — Five-container regression
+
+Stage 8 passed locally with synthetic providers, the real v001 schema, SQLAlchemy and pgvector. Ran `sh check.sh` (15 library, 9 answer, 10 gateway, 3 Chromium passed) and `python3 backend/tests/restart_check.py` (passed). No live provider traffic or personal library access.
+
+| Coverage | Verified |
+| --- | --- |
+| A1, A9 | Browser origins, Host and Origin checks, private test networks, offline parser and tokenizer, no provider credentials, read-only application containers and proxy readiness. Checked backend logs for synthetic content and key markers. |
+| A2, A3, A4 | Four formats, Unicode overlap, busy and capacity checks, size limits, parser failures, embedding batch errors, failed inserts, rollback and retry. |
+| A5, A6, A7 | Real lexical and vector ranking, one question embedding, empty-library bypass, passage-only retrieval, PDF page provenance, invalid references, independent questions, errors and unsupported answers. |
+| A8 | Upload and search after restart, cascade deletion, absence after second restart and unrelated document preservation. |
+
+Live OpenAI quality and connectivity for the new topology remain unverified. The separate opt-in command is documented in the [backend guide](../backend/README.md).

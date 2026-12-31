@@ -91,3 +91,85 @@ Stage 6 implemented .github/workflows/ci.yml and updated docs/IMPLEMENTATION_REP
 Stage 7 review passed. See docs/CODE_REVIEW.md. Stage 8 local validation in progress.
 
 Stages 8–9 passed locally. See docs/TEST_REPORT.md and docs/BUILD_REPORT.md. All three services healthy during verification, 16 backend and 3 Chromium tests passed. Test stack stopped. No deployment or live calls. T11 local implementation ready. Next verify the first hosted CI run after the workflow reaches GitHub. No remote configured or further scope decisions pending.
+
+## T12 — FastAPI refactor · Stage 4 review
+
+T01–T11 remain complete locally. Reviewed the approved design, API, backend and test doubles using fastapi-microservices. Updated docs/DEVELOPMENT_PLAN.md and docs/TASK_BACKLOG.md and added docs/tasks/T12.md. Checked task order, prerequisites, file references and acceptance coverage. The sandbox pytest run stalled and was stopped. All 10 health and provider tests passed outside the sandbox. No integration, browser or live checks run for planning.
+
+Awaiting explicit plan approval before implementation. Preserve the existing backend and Psycopg stack. Reuse the accepted Stage 5 environment, then proceed through Stages 6–9. No application changes yet.
+
+## Full FastAPI microservices refactor — Stage 2 review
+
+User declined the limited T12 plan and requested full skill alignment. Marked T12 withdrawn in the plan, backlog and task record. Stage 1 requirements remain unchanged. Reopened technology selection because the skill specifies SQLAlchemy and the delivered stack uses direct Psycopg. The original Stage 3 and Stage 5 approvals cover the delivered system only.
+
+Updated docs/TECHNICAL_RESEARCH.md, docs/TECH_STACK.md and docs/DEPENDENCIES.md. Compared service boundaries, REST, persistence and operational costs against R1–R8. Checked existing pins, SQLAlchemy dialect support and local references. Package resolution, audit, runtime compatibility and failure tests remain pending. No source changes, installs, builds or test runs in this revision.
+
+Next decision is approval of the revised stack and proposed dependency installation scope. Stage 3 must review service ownership, internal access and failure handling before replacement Stage 4 tasks. Stages 5–9 follow their normal gates. No deployment requested.
+
+### Stage 2 scope clarification — backend only
+
+User confirmed backend-only work and server-side embedding. Updated docs/TECH_STACK.md and docs/TECHNICAL_RESEARCH.md. Static inspection confirmed backend/app/main.py embeds document chunks and questions through backend/app/provider.py. The browser uses the local API. Keep frontend unchanged. No runtime tests or implementation changes in this clarification. Revised stack and SQLAlchemy installation approval remain pending before Stage 3.
+
+## Backend refactor — Stage 2 complete
+
+The user directed implementation in response to the pending stack approval. Recorded approval of the backend-only technology revision and listed Stage 5 dependency scope. Stage 3 design in progress. No installation or source changes.
+
+## Backend refactor — Stage 3 review
+
+Updated docs/SYSTEM_ARCHITECTURE.md, docs/DATABASE_SCHEMA.md, docs/API_SPECIFICATION.md and docs/ARCHITECTURE_DECISIONS.md. Proposed gateway, library and answer images, private REST contracts, library-only database ownership and backend-only embeddings. Static checks passed for local documentation links, five existing routes, vector dimension, cascade, runtime role, migration ledger, proxy target, UI command text, A1–A9 references and whitespace.
+
+Pending explicit Stage 3 approval of the design including trusted backend networking and key distribution before Stage 4 planning. Verify network isolation, service failure handling and key rotation through the existing Compose command at runtime. No application changes, installations, migrations or runtime checks in this stage.
+
+### Stage 3 clarification — container isolation
+
+User requires a dedicated Docker container per service. Added five Compose service mappings and independent rebuild checks to the proposed architecture and decision record. Verified the design lists five distinct service names and three distinct backend Dockerfile paths. Current Compose still defines only db, app and frontend. Implementation and runtime verification await architecture and plan approval. Next decision is Stage 3 approval.
+
+## Backend refactor — Stage 3 complete
+
+The user approved implementation of the presented architecture with a separate container per service. Marked the four design revisions approved. Stage 4 planning in progress.
+
+## Backend refactor — Stage 4 review
+
+Updated docs/DEVELOPMENT_PLAN.md and docs/TASK_BACKLOG.md and created docs/tasks/T13.md through T17.md. Reviewed Docker build context, Compose overrides, CI, restart and test entry points. Static checks passed for task links, dependency order, priorities, stages, A1–A9 coverage and whitespace. The current build context excludes the proposed directories and test overrides target only app. T13 and T16 address those constraints. No code, environment or runtime changes.
+
+Next decision is explicit approval of T13–T17 under the mandatory Stage 4 gate. Begin Stage 5 with T13 in the isolated test environment once approved. Stage 5 acceptance precedes Stage 6 migration.
+
+## Backend refactor — Stage 4 complete, Stage 5 in progress
+
+User approved T13–T17. Starting T13 only, with the original local stack and frontend unchanged. Stage 5 environment acceptance precedes T14.
+
+## T13 — Stage 5 environment review
+
+Built backend/api_gateway, backend/services/library_service and backend/services/answer_service with per-service Dockerfiles, pins, examples, factories and smoke tests. Added backend/shared/health.py, backend/infrastructure smoke tooling, compose.services-test.yaml, build context rules and README instructions. Existing AGENTS.md retained. Use rag-basic-tests-smoke for this milestone to avoid recreating stopped rag-basic-tests containers. Initial build reused the previous test app and frontend tags. Rebuilt both from their original Compose files and verified the original app document route offline. No personal volume access.
+
+Five healthy containers verified. All 10 pytest checks passed without warnings on rerun. Verified loopback proxy, isolated networks, read-only non-root backend runtimes, empty provider keys, library-only tokenizer and SQLAlchemy access as rag_app to rag_test with pgvector. Stopping answer produced gateway 503 and restart restored 200. Compose validation, shell syntax, pip checks, package audit and whitespace checks passed. See docs/DEPENDENCIES.md for licences and image audit limitations. Stopped the smoke stack, preserving its volume. No live calls or feature journeys.
+
+Awaiting explicit Stage 5 environment acceptance under STAGE_TEMPLATES.md before T14–T16 feature migration and T17 review, validation and build. Only readiness is implemented in the new services. Existing frontend and normal startup remain unchanged.
+
+## Stage 5 complete — Stage 6 in progress
+
+User accepted T13. Implementing approved T14–T16 in order with separate library, answer and gateway images. Preserving the existing public contract and v001 data.
+
+T14 library migrated. All 14 library checks passed in the isolated smoke stack, including real pgvector search, atomic rollback, capacity concurrency and embedding call counts. T15 answer implementation and tests in progress.
+
+T15 generation and validated citation mapping migrated. Nine answer tests passed with synthetic provider and retrieval responses. T16 gateway, service orchestration and CI checks in progress.
+
+## Stage 6 complete — T17 Stage 7 review
+
+T14–T16 implemented. See docs/IMPLEMENTATION_REPORT.md. Integrated checks passed 32 backend and 3 Chromium tests. Verified both isolated provider containers received the changed synthetic setting via the existing app command. No live calls. Starting review against the approved design.
+
+Stage 7 review complete. No unresolved critical findings. See docs/CODE_REVIEW.md for corrections and new regression tests. Stage 8 validation in progress.
+
+Stage 8 passed. See docs/TEST_REPORT.md for A1–A9. All 34 backend tests, 3 browser tests and the two-restart persistence check passed. Internal networks and log checks passed. Live OpenAI usage remains opt-in. Stage 9 independent runtime builds and final regression in progress.
+
+## T17 — Stage 9 complete
+
+T13–T17 delivered locally. All three runtime images rebuilt independently with the other four container IDs unchanged. All five services healthy during verification. Final regression passed 34 pytest and 3 Chromium checks. See docs/BUILD_REPORT.md. Both test projects stopped with volumes preserved. No frontend or database schema changes. The existing library was not used for testing.
+
+No pending implementation decisions. Next action is local use through the root README. Live provider connectivity and hosted CI remain unverified for this revision. No deployment authorised or performed.
+
+## Local cleanup and Git preparation
+
+Removed stale bytecode from the former backend package and tests, pytest and uv caches, temporary audit output, generated frontend build output and Playwright results. Preserved dependency installs, the local skill, configuration, source files and database volumes. Checking the refactor before committing.
+
+User authorized pushing refactor/fastapi-microservices and opening a pull request against main. Local sh check.sh passed 34 backend and 3 Chromium tests after cleanup. Stopped the test stack and cleared regenerated test output. Reviewed staged file list, example settings, secret patterns and whitespace. The local .agents skill remains untracked. Remote main matched the branch base at review.

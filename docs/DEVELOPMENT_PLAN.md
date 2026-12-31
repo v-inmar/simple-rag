@@ -21,3 +21,13 @@ Every [acceptance check](ACCEPTANCE_CRITERIA.md) has implementation coverage and
 ## Option A — Continuous integration
 
 [T11](tasks/T11.md) automates the verified T10 build and deterministic checks in one GitHub Actions job. Reuse the accepted local environment and existing dependencies. Validate locally before the first hosted run.
+
+## Full backend refactor — Stage 4 approved
+
+Use the approved [stack](TECH_STACK.md) and [five-container design](SYSTEM_ARCHITECTURE.md). Keep the frontend, public API, local volume and schema unchanged. Replace the withdrawn T12 with the following sequence.
+
+1. [T13](tasks/T13.md) builds a separate five-container test environment. Keep the existing local stack usable until the new environment passes its checks and receives Stage 5 acceptance.
+2. [T14](tasks/T14.md) moves library persistence, indexing and retrieval together. [T15](tasks/T15.md) consumes that retrieval contract. [T16](tasks/T16.md) connects both through the existing app hostname and switches Compose and test entry points.
+3. [T17](tasks/T17.md) reviews the changes, validates A1–A9 and verifies independent builds. Record results in the implementation, review, test and build reports. Use deterministic providers by default. Keep live provider checks separate.
+
+Use the isolated rag-basic-tests project and rag_test database. Preserve existing source history when relocating modules. Keep the previous Compose configuration available through version control. If cutover fails, stop the test stack and investigate without removing volumes or resetting the working tree. No deployment.

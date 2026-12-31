@@ -15,3 +15,11 @@ Verification includes local links, ignored secrets, loopback access, migration v
 ## T11 — CI review
 
 The workflow uses read-only contents access, disables credential persistence and relies on check.sh to propagate failures. The test override selects rag_test and clears the OpenAI key. No critical findings. Hosted runner setup still needs a first run.
+
+## T17 — Service review
+
+Checked private service routes, dependency injection, outbound clients, parameter binding, credential separation, logs, Compose overrides and Docker targets. Public API paths remain unchanged. Internal retrieval returns evidence only. No critical findings.
+
+- Moved readiness SQL to the library repository and separated invalid-provider errors from the SDK adapter. The library image excludes the HTTP forwarding module.
+- Added gateway rejection of answered responses with no citations or inconsistent numbering. Added a database failure test for safe 503 handling.
+- Both test doubles reject a configured provider key. Test-only modules stay outside runtime images. Validate both overrides, synthetic journeys and runtime images in Stages 8–9.

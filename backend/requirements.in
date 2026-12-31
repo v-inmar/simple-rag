@@ -1,10 +1,4 @@
-fastapi
-uvicorn
-python-multipart
-psycopg[binary]
-pgvector
-pypdf
-python-docx
-tiktoken
-openai
-httpx
+# Combined local tooling environment. Each Docker image uses its own lock.
+-r api_gateway/requirements.in
+-r services/library_service/requirements.in
+-r services/answer_service/requirements.in

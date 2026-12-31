@@ -15,3 +15,17 @@ P0 establishes the environment and core services. P1 integrates the required UI 
 | [T09 Journey test suite](tasks/T09.md) | 6 | P1 | T08 | A1 A2 A3 A4 A5 A6 A7 A8 A9 |
 | [T10 Review, validation and build](tasks/T10.md) | 7–9 | P2 | T09 | A1 A2 A3 A4 A5 A6 A7 A8 A9 |
 | [T11 Build and test CI](tasks/T11.md) | 6–9 | P2 | T10 | Build, pytest and Chromium |
+
+## Withdrawn proposals
+
+[T12 incremental refactor](tasks/T12.md) was declined.
+
+## Backend refactor — approved
+
+| Task | Stage | Priority | Depends on | Acceptance |
+| --- | --- | --- | --- | --- |
+| [T13 Service containers and environment](tasks/T13.md) | 5 | P0 | T11 | A1 A9 |
+| [T14 Library service](tasks/T14.md) | 6 | P0 | T13 | A2 A3 A4 A5 A8 |
+| [T15 Answer service](tasks/T15.md) | 6 | P1 | T14 | A5 A6 A7 |
+| [T16 Gateway and Compose integration](tasks/T16.md) | 6 | P1 | T14 T15 | A1 A3 A4 A7 A9 |
+| [T17 Review, regression and independent builds](tasks/T17.md) | 7–9 | P2 | T16 | A1 A2 A3 A4 A5 A6 A7 A8 A9 |

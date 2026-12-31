@@ -1,15 +1,42 @@
 # Local RAG architecture
 
-Stage 3 design with the Stage 5 container revision. Inputs are [requirements](PRODUCT_REQUIREMENTS.md) and the [approved stack](TECH_STACK.md).
+The [requirements](PRODUCT_REQUIREMENTS.md) and [approved stack](TECH_STACK.md) define this local deployment.
+
+## Service topology
+
+The browser connects to the frontend on 127.0.0.1:8000. Vite proxies the [API](API_SPECIFICATION.md) to the gateway with the original Host header. Only PostgreSQL has persistent application storage.
 
 ```text
-Browser → 127.0.0.1:8000 → frontend (Svelte via Vite preview)
-                             └── /api/ → app:8000 (FastAPI)
-                                           ├── db:5432 → PostgreSQL + pgvector → named volume
-                                           └── HTTPS → OpenAI embeddings and Responses
+frontend → app:8000 (gateway) → library:8000 → db:5432
+                     │              │
+                     │              └→ OpenAI embeddings
+                     └→ answer:8000 → library:8000 (retrieval)
+                               └────→ OpenAI Responses
 ```
 
-Compose runs three services. The frontend serves built assets and proxies the [API](API_SPECIFICATION.md) over the web network with the original Host header. Only the backend joins both the web and default networks. PostgreSQL joins the default network only. The frontend receives no database credentials or API key. Bundle fonts and tokenizer assets in the image. Start one application worker after the database is healthy and versioned SQL migrations have run. Only the database has persistent application storage.
+| Backend package | Responsibility | Access |
+| --- | --- | --- |
+| backend/api_gateway | Preserve Host, Origin, body bounds, no-store, safe errors and aggregate readiness. Forward only the five public operations. | web and backend networks, no provider key or DB credentials |
+| backend/services/library_service | Admit uploads, parse, chunk, embed documents and questions, publish, list, delete and retrieve. | backend and database networks, runtime DB role and provider key |
+| backend/services/answer_service | Validate questions, request evidence, generate answers and verify source numbers against returned passages. Stateless. | backend network and provider key, no DB credentials |
+
+Run each service in its own Docker container. The default stack has five containers.
+
+| Compose service | Container role | Image source |
+| --- | --- | --- |
+| `app` | API gateway | backend/api_gateway/Dockerfile |
+| `library` | Library and embeddings | backend/services/library_service/Dockerfile |
+| `answer` | Answer generation | backend/services/answer_service/Dockerfile |
+| `frontend` | Existing browser UI and proxy | Existing frontend build target |
+| `db` | PostgreSQL with pgvector | Existing pinned image |
+
+Each backend service has its own image, dependency lock, environment example, health check and tests. Root Compose remains the local entry point. Keep app as the proxy target. Preserve loopback-only publication. Limit the database network to library and db. Treat backend network membership as trusted within the approved local machine boundary. No internal routes exposed through the gateway. Retain read-only filesystems, volatile temporary storage, swap and core restrictions. Keep the extraction child free of credentials.
+
+Each app/main.py wires lifespan resources, middleware and routers. Put routes and dependency factories in api/, settings and safe exceptions in core/, Pydantic contracts in schemas/, rules and interfaces in domain/, use cases in services/ and HTTP or parser adapters in infrastructure/. Only library needs repositories/, infrastructure/database/ and migration ownership. Limit backend/shared/ to wire contracts and infrastructure helpers packaged into each image. No cross-service implementation imports. Use backend/infrastructure/ for common build and test support.
+
+Use async HTTPX clients with explicit connection and operation timeouts, disabled redirects and no automatic replay. Stream bounded multipart requests without gateway spooling. The single library worker acquires the upload lock and checks capacity before consuming the upload. Release resources on errors and cancellation. Keep blocking extraction, SDK and database work off the event loop. If a response is lost after publication, refresh the list before retry. Use structured logs limited to operation, duration and safe code.
+
+Test images inject deterministic providers in both services, clear both provider keys and isolate rag_test. Exercise gateway contracts and service failures using synthetic data. Keep live checks opt-in. See [internal contracts](API_SPECIFICATION.md), [ownership](DATABASE_SCHEMA.md) and [tradeoffs](ARCHITECTURE_DECISIONS.md).
 
 ## Documents (R1–R4, R8)
 

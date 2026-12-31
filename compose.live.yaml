@@ -1,5 +1,11 @@
-# Use only for the opt-in synthetic check against rag_test.
+# Opt-in only. Apply after compose.test.yaml and compose.services-test.yaml.
 services:
-  app:
+  library:
     environment:
       OPENAI_API_KEY: ${OPENAI_API_KEY:?Set OPENAI_API_KEY for the live smoke test}
+  answer:
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:?Set OPENAI_API_KEY for the live smoke test}
+networks:
+  backend:
+    internal: false

@@ -12,3 +12,9 @@ Initial validation passed for four readiness and five PostgreSQL/extraction test
 ## T11 — Continuous integration
 
 [CI](../.github/workflows/ci.yml) installs the browser test dependencies on Ubuntu with Node 24, generates an ephemeral .env and runs the existing Compose build and tests via check.sh.
+
+## T14–T16 — Backend services
+
+Migrated original backend modules and tests to three independently built FastAPI services. The library owns parsing, embeddings, retrieval and SQLAlchemy Core transactions. Answer validates retrieved evidence and resolves citations. The gateway preserves the five public routes, Host and Origin policy, bounded uploads, safe responses and readiness. Compose keeps the existing volume, migration, frontend and loopback address. See [backend guide](../backend/README.md).
+
+First integration run passed 14 library, 9 answer, 9 gateway and 3 Chromium tests. Verified the existing app startup command propagates a changed synthetic key to both provider containers. No live calls, production deployment or schema changes.
